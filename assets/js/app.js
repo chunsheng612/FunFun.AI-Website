@@ -1,4 +1,4 @@
-import { loadSparkSkills, mergeSparkSkills, appendSparkSkillActions } from './spark-skills.js?v=20261008-copy-note';
+import { loadSparkSkills, mergeSparkSkills, matchesSkillLink, canCopySkillToGemini, appendSparkSkillActions } from './spark-skills.js?v=20261220-skill-catalog';
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
@@ -32,6 +32,13 @@ const db = getFirestore(app);
 let currentUser = null;
 let favorites = [];
 let availableCategories = new Set();
+let activeSkillFilter = 'all';
+const skillFilterHelp = {
+    all: '可直接開啟 Gemini 分享的技能、複製內容到 Gemini 建立技能，或取得 Agent 的安裝方式。',
+    shared: '按「開啟 Gemini Skill」，到 Gemini 查看分享的技能。',
+    copy: '按「複製 Gemini 技能」，貼到 Gemini 後，請它依內容建立技能。',
+    agent: '依卡片提供的方式，複製安裝指令或技能資料夾連結。技能合集可在原始來源查看各個技能。'
+};
 window.activeFilter = new URLSearchParams(window.location.search).get('category') === 'Skill 專區' ? 'Skill 專區' : '新手推薦'; // 讓全域可讀取
 
 const categoryIcons = {
@@ -293,25 +300,23 @@ function initializeExternalLinks() {
 }
 
 function initializeSkillGuide() {
-    document.querySelectorAll('.skill-copy-btn').forEach(button => {
-        const defaultLabel = button.querySelector('span')?.textContent || '複製路徑';
+    const filterButtons = document.querySelectorAll('[data-skill-filter]');
+    const help = document.getElementById('skill-filter-help');
 
-        button.addEventListener('click', async () => {
-            const value = button.dataset.copyValue || '';
-            const label = button.querySelector('span');
-
-            try {
-                await navigator.clipboard.writeText(value);
-                if (label) label.textContent = '已複製';
-            } catch {
-                if (label) label.textContent = '請手動複製';
-            }
-
-            window.setTimeout(() => {
-                if (label) label.textContent = defaultLabel;
-            }, 1800);
+    filterButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            activeSkillFilter = button.dataset.skillFilter;
+            filterButtons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+            help.textContent = skillFilterHelp[activeSkillFilter];
+            executeSearch();
         });
     });
+}
+
+function isGeminiSkillShare(value) {
+    const url = new URL(value);
+    return url.origin === 'https://gemini.google.com' &&
+        /^\/customize\/skills\/d\/[A-Za-z0-9_-]+\/?$/.test(url.pathname);
 }
 
 function updateSkillGuideVisibility() {
@@ -473,16 +478,33 @@ function parseToolsFromCSV(csvText) {
 function createToolCard(name, data) {
     const card = document.createElement('div');
     card.className = 'tool-card glass-panel';
+    const skill = data.sparkSkill;
+    const links = [1, 2, 3, 4].flatMap(i => {
+        const url = getSafeExternalUrl(data[`url${i}`]);
+        if (!url || (skill && matchesSkillLink(skill, url))) return [];
+        return [{ url, name: data[`url${i}Name`], sharedSkill: isGeminiSkillShare(url) }];
+    });
+    const skillLabels = [];
+    if (links.some(link => link.sharedSkill)) {
+        skillLabels.push(['shared', 'Gemini 分享']);
+        if (!data.categories.includes('Skill 專區')) data.categories.push('Skill 專區');
+    }
+    if (skill && canCopySkillToGemini(skill)) skillLabels.push(['copy', '複製到 Gemini']);
+    if (skill?.folder_url || skill?.install_command) {
+        skillLabels.push(['agent', skill.install_type === 'marketplace' ? 'Agent 技能合集' : 'Agent 技能']);
+    }
+
     card.dataset.category = data.categories.join('\u001f');
     card.dataset.name = name;
+    card.dataset.skillModes = skillLabels.map(([mode]) => mode).join(' ');
     card.dataset.search = [
         name,
         data.description || '',
         data.categories.join(' '),
-        data.url1Name || '',
-        data.url2Name || '',
-        data.url3Name || '',
-        data.url4Name || ''
+        ...links.map(link => link.name),
+        skill?.skill,
+        skill?.name,
+        ...skillLabels.map(([, label]) => label)
     ].join(' ').toLowerCase();
 
     const favBtn = document.createElement('button');
@@ -512,7 +534,21 @@ function createToolCard(name, data) {
     title.className = 'tool-name';
     title.textContent = name;
 
-    header.append(icon, title);
+    const heading = document.createElement('div');
+    if (skillLabels.length) {
+        const tags = document.createElement('div');
+        tags.className = 'skill-tags';
+        for (const [mode, text] of skillLabels) {
+            const tag = document.createElement('span');
+            tag.className = 'skill-tag';
+            tag.dataset.skillMode = mode;
+            tag.textContent = text;
+            tags.append(tag);
+        }
+        heading.append(tags);
+    }
+    heading.append(title);
+    header.append(icon, heading);
 
     const description = document.createElement('p');
     description.className = 'tool-description';
@@ -522,25 +558,23 @@ function createToolCard(name, data) {
     const buttons = document.createElement('div');
     buttons.className = 'card-buttons';
 
-    if (data.sparkSkill) appendSparkSkillActions(buttons, data.sparkSkill, openExternalLink);
-    for(let i = 1; !data.sparkSkill && i <= 4; i++) {
-        const safeUrl = getSafeExternalUrl(data[`url${i}`]);
-        if (safeUrl) {
-            const wrap = document.createElement('div');
-            wrap.className = 'button-wrap';
+    for (const { url, name: linkName, sharedSkill } of links) {
+        const wrap = document.createElement('div');
+        wrap.className = 'button-wrap';
+        if (sharedSkill) wrap.dataset.skillMode = 'shared';
 
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.addEventListener('click', () => openExternalLink(safeUrl));
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.addEventListener('click', () => openExternalLink(url));
 
-            const label = document.createElement('span');
-            label.textContent = data[`url${i}Name`] || '開啟工具';
+        const label = document.createElement('span');
+        label.textContent = sharedSkill ? '開啟 Gemini Skill' : linkName || '開啟工具';
 
-            button.appendChild(label);
-            wrap.appendChild(button);
-            buttons.appendChild(wrap);
-        }
+        button.append(label);
+        wrap.append(button);
+        buttons.append(wrap);
     }
+    if (skill) appendSparkSkillActions(buttons, skill, openExternalLink);
 
     card.append(favBtn, header, description, buttons);
     return card;
@@ -549,15 +583,17 @@ function createToolCard(name, data) {
 function renderToolsFromCSV(csvText) {
     const toolGrid = document.getElementById('tool-grid');
     const toolMap = mergeSparkSkills(parseToolsFromCSV(csvText));
-    for (const data of toolMap.values()) data.categories.forEach(category => availableCategories.add(category));
-    const sortedTools = Array.from(toolMap.entries());
-    const fragment = document.createDocumentFragment();
+    const agentProjects = document.createDocumentFragment();
+    const tools = document.createDocumentFragment();
 
-    sortedTools.forEach(([name, data]) => {
-        fragment.appendChild(createToolCard(data.displayName || name, data));
-    });
+    for (const [name, data] of toolMap) {
+        const card = createToolCard(data.displayName || name, data);
+        const destination = card.dataset.skillModes === 'agent' ? agentProjects : tools;
+        destination.append(card);
+        data.categories.forEach(category => availableCategories.add(category));
+    }
 
-    toolGrid.replaceChildren(fragment);
+    toolGrid.replaceChildren(agentProjects, tools);
     showReadyUI();
     updateAllHearts();
     executeSearch();
@@ -693,6 +729,7 @@ window.executeSearch = function() {
     const searchTerm = document.getElementById('search-input').value.toLowerCase().trim();
     const toolCards = document.querySelectorAll('.tool-card');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const filterBySkillMode = window.activeFilter === 'Skill 專區' && activeSkillFilter !== 'all';
     let hasVisible = false;
     let delayIndex = 0;
 
@@ -710,7 +747,9 @@ window.executeSearch = function() {
 
         const searchMatch = (searchTerm === '' || text.includes(searchTerm));
         
-        if (filterMatch && searchMatch) {
+        const skillMatch = !filterBySkillMode || card.dataset.skillModes.split(' ').includes(activeSkillFilter);
+
+        if (filterMatch && searchMatch && skillMatch) {
             card.classList.remove('hidden');
             card.style.opacity = '';
             if (!reduceMotion && delayIndex < 24) {
@@ -746,7 +785,7 @@ window.executeSearch = function() {
         }
 
         noMsg.textContent = window.activeFilter === 'Skill 專區'
-            ? 'Skill 即將上架，敬請期待。'
+            ? '這個使用方式目前沒有符合的技能。'
             : window.activeFilter === '學習遊戲'
                 ? '請在 Google Sheet 的「分類標籤」填寫「學習遊戲」，這裡就會顯示遊戲。'
                 : '尚未收藏工具，或找不到符合的結果。';

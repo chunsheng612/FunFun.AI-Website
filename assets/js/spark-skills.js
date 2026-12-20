@@ -18,16 +18,24 @@ export async function loadSparkSkills() {
     }
 }
 
+export function matchesSkillLink(skill, value) {
+    if (!value) return false;
+    try {
+        const url = new URL(value);
+        const href = url.href.replace(/\/$/, '');
+        return href === skill.page_url?.replace(/\/$/, '') ||
+            (skill.aliases || []).includes(href) ||
+            url.pathname.includes(`/spark-skills/${skill.skill}/`);
+    } catch {
+        return false;
+    }
+}
+
 export function mergeSparkSkills(toolMap) {
     for (const skill of skills) {
-        const match = Array.from(toolMap.values()).find(data => [1, 2, 3, 4].some(i => {
-            try {
-                const url = new URL(data[`url${i}`]);
-                return url.href === skill.page_url || (skill.aliases || []).includes(url.href.replace(/\/$/, '')) ||
-                    url.pathname.includes(`/spark-skills/${skill.skill}/`);
-            }
-            catch { return false; }
-        }));
+        const match = Array.from(toolMap.values()).find(data =>
+            [1, 2, 3, 4].some(i => matchesSkillLink(skill, data[`url${i}`]))
+        );
         const data = match || { description: skill.short_description, categories: [...(skill.categories || ['Skill 專區'])] };
         data.displayName = skill.display_name || skill.name.replace(/^FunFun\.AI[\s-]*/i, '').trim() + '-Skill';
         data.sparkSkill = skill;
@@ -37,7 +45,11 @@ export function mergeSparkSkills(toolMap) {
     return toolMap;
 }
 
-export function appendSparkSkillActions(buttons, skill, openLink) {
+export function canCopySkillToGemini(skill) {
+    return Boolean(skill.page_path);
+}
+
+export function appendSparkSkillActions(buttons, skill, openLink = url => window.location.assign(url)) {
     buttons.dataset.sparkSkill = skill.skill;
     const status = document.createElement('p');
     status.className = 'spark-install-status';
@@ -46,71 +58,87 @@ export function appendSparkSkillActions(buttons, skill, openLink) {
     fallback.className = 'spark-install-fallback';
     fallback.readOnly = true;
     fallback.hidden = true;
-    fallback.setAttribute('aria-label', '可手動複製的技能內容或資料夾連結');
-    for (const action of ['Gemini生成技能', 'Agent安裝技能', '原始來源', '複製原始prompt']) {
+    fallback.setAttribute('aria-label', '可手動複製的技能內容');
+
+    function addButton(label, title, mode) {
         const wrap = document.createElement('div');
         wrap.className = 'button-wrap';
+        if (mode) wrap.dataset.skillMode = mode;
         const button = document.createElement('button');
         button.type = 'button';
-        const label = document.createElement('span');
-        label.textContent = action;
-        button.append(label);
-        button.title = action === 'Gemini生成技能' ? '複製完整 SKILL.md 內容，貼到 Gemini'
-            : action === 'Agent安裝技能' ? '複製 GitHub 技能資料夾連結'
-            : action === '複製原始prompt' ? '複製原始 prompt 文字' : '開啟原始 GitHub 專案';
-        const authoredNote = action === '複製原始prompt' && skill.original_prompt_origin === 'authored'
-            ? '此Skill無提示詞，由方方老師補寫' : '';
-        if (action === '複製原始prompt' && !skill.original_prompt_path) {
-            button.disabled = true;
-            button.title = '此技能未提供原始 prompt';
-            button.setAttribute('aria-description', button.title);
-            wrap.classList.add('skill-action-unavailable');
-            const note = document.createElement('small');
-            note.className = 'skill-prompt-unavailable';
-            note.textContent = '未提供原始 prompt';
-            wrap.append(note);
-        }
-        if (action === 'Gemini生成技能' || action === '複製原始prompt' && skill.original_prompt_path) {
-            const preload = () => (action === 'Gemini生成技能' ? readSkillMarkdown(skill) : readOriginalPrompt(skill)).catch(() => {});
-            button.addEventListener('pointerenter', preload);
-            button.addEventListener('focus', preload);
-        }
+        button.title = title;
+        const text = document.createElement('span');
+        text.textContent = label;
+        button.append(text);
+        wrap.append(button);
+        buttons.append(wrap);
+        return button;
+    }
+
+    const copyButtons = [];
+    function addCopyButton(label, title, getText, success, mode, note = '') {
+        const button = addButton(label, title, mode);
+        copyButtons.push(button);
         button.addEventListener('click', async () => {
-            if (action === '原始來源') {
-                window.location.assign(githubLink(skill.repository_url));
-                return;
-            }
-            button.disabled = true;
+            copyButtons.forEach(control => { control.disabled = true; });
             fallback.value = '';
             fallback.hidden = true;
-            status.textContent = action === 'Gemini生成技能' ? '正在讀取完整 SKILL.md…'
-                : action === '複製原始prompt' ? '正在讀取原始 prompt…' : '正在複製 GitHub 資料夾連結…';
+            status.textContent = '正在準備複製…';
             try {
-                const text = action === 'Gemini生成技能'
-                    ? await readSkillMarkdown(skill)
-                    : action === '複製原始prompt' ? await readOriginalPrompt(skill) : githubLink(skill.folder_url);
-                fallback.value = text;
-                await navigator.clipboard.writeText(text);
-                fallback.hidden = true;
-                status.textContent = action === 'Gemini生成技能'
-                    ? '已複製完整 SKILL.md 內容，請貼到 Gemini 生成技能。'
-                    : action === '複製原始prompt' ? (authoredNote ? `已複製提示詞。${authoredNote}` : '已複製原始 prompt。')
-                    : '已複製 GitHub 技能資料夾連結，請貼到你的 Agent 安裝。';
-            } catch (error) {
-                if (!fallback.value) {
-                    status.textContent = error.message || '無法讀取技能內容，請稍後再試。';
-                    return;
+                const value = getText();
+                if (typeof value === 'string') {
+                    fallback.value = value;
+                    await navigator.clipboard.writeText(value);
+                } else if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
+                    // Start the clipboard request during the click for Safari.
+                    const blob = value.then(text => new Blob([text], { type: 'text/plain' }));
+                    try {
+                        await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
+                    } catch {
+                        fallback.value = await value;
+                        throw new Error('瀏覽器未允許自動複製。');
+                    }
+                } else {
+                    fallback.value = await value;
+                    await navigator.clipboard.writeText(fallback.value);
                 }
-                fallback.hidden = false;
-                fallback.focus();
-                fallback.select();
-                status.textContent = '瀏覽器未允許自動複製，請複製下方已選取的內容。' + authoredNote;
+                status.textContent = success;
+            } catch (error) {
+                if (fallback.value) {
+                    fallback.hidden = false;
+                    fallback.focus();
+                    fallback.select();
+                    status.textContent = '請手動複製下方已選取的內容。' + note;
+                } else {
+                    status.textContent = error.message || '無法讀取技能內容，請稍後再試。';
+                }
             } finally {
-                button.disabled = false;
+                copyButtons.forEach(control => { control.disabled = false; });
             }
         });
-        wrap.prepend(button);
-        buttons.append(wrap);
+    }
+
+    if (canCopySkillToGemini(skill)) {
+        addCopyButton('複製 Gemini 技能', '複製完整 SKILL.md，貼到 Gemini 建立技能',
+            () => readSkillMarkdown(skill), '已複製 SKILL.md。請貼到 Gemini，請它依內容建立技能。', 'copy');
+    }
+    if (skill.install_command) {
+        const marketplace = skill.install_type === 'marketplace';
+        addCopyButton(marketplace ? '複製 Claude Code 指令' : '複製安裝指令',
+            marketplace ? '複製 Claude Code 市集註冊指令' : '複製專案提供的安裝指令',
+            () => skill.install_command, marketplace ? '已複製指令。請貼到 Claude Code 註冊市集。'
+                : '已複製指令。請貼到終端機執行。', 'agent');
+    } else if (skill.folder_url) {
+        addCopyButton('複製 Agent 安裝連結', '複製 GitHub 技能資料夾連結',
+            () => githubLink(skill.folder_url), '已複製技能資料夾連結。請貼到支援 Skill 的 Agent 請它安裝。', 'agent');
+    }
+    addButton('原始來源', '開啟原始 GitHub 專案')
+        .addEventListener('click', () => openLink(githubLink(skill.repository_url)));
+
+    if (skill.original_prompt_path) {
+        const note = skill.original_prompt_origin === 'authored' ? '此Skill無提示詞，由方方老師補寫' : '';
+        addCopyButton('複製提示詞', '複製提示詞全文，可直接貼到 AI 對話使用',
+            () => readOriginalPrompt(skill), note ? `已複製提示詞。${note}` : '已複製原始提示詞。', undefined, note);
     }
     buttons.append(status, fallback);
 }

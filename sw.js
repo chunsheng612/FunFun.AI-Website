@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v22-prompt-copy-note';
+const CACHE_VERSION = 'v23-skill-catalog';
 const STATIC_CACHE = `funfun-static-${CACHE_VERSION}`;
 
 const CORE_ASSETS = [

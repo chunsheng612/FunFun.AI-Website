@@ -194,125 +194,49 @@ body.light-mode .nav-btn.active { color: var(--color-bg-base); }
 .section-title { font-size: 1.35rem; font-weight: 700; display: flex; align-items: center; gap: 10px; color: var(--color-text-primary);}
 .section-title svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2;}
 
-/* --- Installable Skill Guide --- */
+/* --- Skill filters and use labels --- */
 .skill-guide {
-    position: relative;
-    flex-shrink: 0;
-    overflow: hidden;
-    margin: -4px 0 24px;
-    padding: clamp(22px, 3vw, 34px);
-    border-radius: 24px;
-    animation: fadeSlideUp 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    margin: -4px 0 22px;
+    padding: 18px clamp(16px, 3vw, 26px);
+    border-radius: 20px;
 }
-.skill-guide::before {
-    content: "";
-    position: absolute;
-    width: 280px;
-    height: 280px;
-    top: -170px;
-    right: -80px;
-    border-radius: 50%;
-    background: radial-gradient(circle, var(--color-skill-soft), transparent 68%);
-    pointer-events: none;
-}
-.skill-guide-intro { position: relative; max-width: 760px; }
-.skill-guide-kicker {
-    color: var(--color-skill);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    margin-bottom: 8px;
-}
-.skill-guide h3 {
-    color: var(--color-text-primary);
-    font-size: clamp(1.35rem, 2.5vw, 2rem);
-    line-height: 1.25;
-    letter-spacing: -0.02em;
-}
-.skill-guide-intro p {
-    color: var(--color-text-secondary);
-    margin-top: 10px;
-    line-height: 1.7;
-}
-.skill-guide code {
-    color: var(--color-text-primary);
-    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-    font-size: 0.88em;
-}
-.skill-install-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-    margin-top: 24px;
-}
-.skill-install-card {
-    position: relative;
-    padding: 18px;
-    border: 1px solid var(--color-glass-border);
-    border-radius: 18px;
-    background: var(--color-input-bg);
-}
-.skill-install-heading { display: flex; align-items: center; gap: 12px; }
-.skill-install-number {
-    display: grid;
-    place-items: center;
-    width: 38px;
-    height: 38px;
-    flex: 0 0 auto;
-    border: 1px solid var(--color-skill);
-    border-radius: 12px;
-    color: var(--color-skill);
-    font: 700 0.76rem/1 "SFMono-Regular", Consolas, monospace;
-}
-.skill-platform {
-    display: block;
-    margin-bottom: 2px;
-    color: var(--color-text-secondary);
-    font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-}
-.skill-install-card h4 { color: var(--color-text-primary); font-size: 1rem; }
-.skill-install-card > p {
-    min-height: 3.1em;
-    margin: 13px 0;
-    color: var(--color-text-secondary);
-    font-size: 1rem;
-    line-height: 1.55;
-}
-.skill-copy-btn {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    width: 100%;
+.skill-guide h3 { font-size: 1rem; font-weight: 700; }
+.skill-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.skill-filters button {
     min-height: 44px;
-    padding: 10px 12px;
+    padding: 7px 14px;
     border: 1px solid var(--color-glass-border);
-    border-radius: 12px;
-    background: var(--color-glass-bg);
-    color: var(--color-text-primary);
-    cursor: pointer;
-    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
-}
-.skill-copy-btn:hover {
-    border-color: var(--color-skill);
-    background: var(--color-skill-soft);
-    transform: translateY(-1px);
-}
-.skill-copy-btn span {
-    flex: 0 0 auto;
-    color: var(--color-skill);
-    font-size: 0.75rem;
-    font-weight: 700;
-}
-.skill-guide-note {
-    margin-top: 16px;
+    border-radius: 10px;
+    background: var(--color-input-bg);
     color: var(--color-text-secondary);
-    font-size: 1rem;
-    line-height: 1.55;
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 600;
+    cursor: pointer;
 }
-.skill-guide-note strong { color: var(--color-text-primary); }
+.skill-filters button:hover { border-color: var(--color-accent); color: var(--color-text-primary); }
+.skill-filters button[aria-pressed="true"] {
+    border-color: var(--skill-color, var(--color-skill));
+    background: var(--color-skill-soft);
+    color: var(--skill-color, var(--color-skill));
+}
+.skill-filter-help { margin-top: 12px; color: var(--color-text-secondary); font-size: .875rem; line-height: 1.65; }
+.skill-tags { display: flex; flex-wrap: wrap; gap: 5px 8px; margin-bottom: 5px; }
+.skill-tag {
+    color: var(--skill-color);
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+[data-skill-mode="shared"], [data-skill-filter="shared"] { --skill-color: var(--color-skill); }
+[data-skill-mode="copy"], [data-skill-filter="copy"] { --skill-color: #a8e3c7; }
+[data-skill-mode="agent"], [data-skill-filter="agent"] { --skill-color: #f3c48f; }
+.light-mode :is([data-skill-mode="copy"], [data-skill-filter="copy"]) { --skill-color: #20694e; }
+.light-mode :is([data-skill-mode="agent"], [data-skill-filter="agent"]) { --skill-color: #865019; }
+.skill-filters button:focus-visible, .button-wrap[data-skill-mode] button:focus-visible {
+    outline: 2px solid var(--skill-color, var(--color-skill));
+    outline-offset: 3px;
+}
 
 /* --- Tool Grid & Cards --- */
 .tool-grid {
@@ -483,13 +407,20 @@ body.light-mode .button-wrap button::after { background: conic-gradient(from var
     .clear-btn { right: 16px; } 
     
     .content-area { padding: 16px 12px; }
-    .skill-guide { margin-bottom: 18px; padding: 20px 16px; border-radius: 20px; }
-    .skill-install-grid { grid-template-columns: 1fr; }
-    .skill-install-card > p { min-height: auto; }
-    .skill-copy-btn { align-items: flex-start; }
-    .skill-copy-btn code { overflow-wrap: anywhere; text-align: left; }
+    .skill-guide { margin-bottom: 18px; }
     .tool-grid { grid-template-columns: 1fr; gap: 16px; }
 }
+
+/* Make the platform action recognizable alongside a tool's other links. */
+.button-wrap[data-skill-mode] button,
+body.light-mode .button-wrap[data-skill-mode] button {
+    background: color-mix(in srgb, var(--skill-color) 12%, var(--color-glass-bg));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--skill-color) 34%, transparent);
+    min-height: 40px;
+}
+.button-wrap[data-skill-mode] button span { color: var(--skill-color); text-shadow: none; }
+.button-wrap[data-skill-mode] button span::after,
+.button-wrap[data-skill-mode] button::after { display: none; }
 
 /* Gemini Spark actions inside the existing tool cards. */
 .spark-install-status { flex-basis: 100%; margin: 0; font-size: 0.85rem; color: var(--color-text-secondary); }

@@ -228,8 +228,9 @@ GitHub Pages 適合靜態輸出。需要常駐後端或私密 API 的功能，�
 
 catalog_path = ROOT / 'skill-pages/catalog.json'
 catalog = json.loads(catalog_path.read_text(encoding='utf-8'))
-assert set(PROMPTS) == {row['skill'] for row in catalog}
-for row in catalog:
+local_rows = [row for row in catalog if row.get('page_path')]
+assert set(PROMPTS) == {row['skill'] for row in local_rows}
+for row in local_rows:
     text = f"{row['display_name']}｜獨立補寫提示詞\n\n版本說明：本提示詞由 FunFun.AI 依技能用途重新設計，並非原作者的原始 prompt，也不取代原始 GitHub 專案。可直接貼到 Gemini 或其他 AI 對話使用。\n\n" + PROMPTS[row['skill']]
     data = text.encode('utf-8')
     relative = f"skill-pages/{row['skill']}/original-prompt.txt"
