@@ -305,10 +305,11 @@ function initializeSkillGuide() {
 
     filterButtons.forEach(button => {
         button.addEventListener('click', () => {
+            if (activeSkillFilter === button.dataset.skillFilter) return;
             activeSkillFilter = button.dataset.skillFilter;
             filterButtons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
             help.textContent = skillFilterHelp[activeSkillFilter];
-            executeSearch();
+            executeSearch({ animate: false });
         });
     });
 }
@@ -725,7 +726,7 @@ function initializeSearch() {
     });
 }
 
-window.executeSearch = function() {
+window.executeSearch = function({ animate = true } = {}) {
     const searchTerm = document.getElementById('search-input').value.toLowerCase().trim();
     const toolCards = document.querySelectorAll('.tool-card');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -752,7 +753,7 @@ window.executeSearch = function() {
         if (filterMatch && searchMatch && skillMatch) {
             card.classList.remove('hidden');
             card.style.opacity = '';
-            if (!reduceMotion && delayIndex < 24) {
+            if (animate && !reduceMotion && delayIndex < 24) {
                 card.style.animation = `fadeSlideUp 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) forwards ${delayIndex * 0.025}s`;
             } else {
                 card.style.animation = 'none';

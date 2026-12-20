@@ -201,25 +201,6 @@ body.light-mode .nav-btn.active { color: var(--color-bg-base); }
     border-radius: 20px;
 }
 .skill-guide h3 { font-size: 1rem; font-weight: 700; }
-.skill-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.skill-filters button {
-    min-height: 44px;
-    padding: 7px 14px;
-    border: 1px solid var(--color-glass-border);
-    border-radius: 10px;
-    background: var(--color-input-bg);
-    color: var(--color-text-secondary);
-    font: inherit;
-    font-size: .875rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-.skill-filters button:hover { border-color: var(--color-accent); color: var(--color-text-primary); }
-.skill-filters button[aria-pressed="true"] {
-    border-color: var(--skill-color, var(--color-skill));
-    background: var(--color-skill-soft);
-    color: var(--skill-color, var(--color-skill));
-}
 .skill-filter-help { margin-top: 12px; color: var(--color-text-secondary); font-size: .875rem; line-height: 1.65; }
 .skill-tags { display: flex; flex-wrap: wrap; gap: 5px 8px; margin-bottom: 5px; }
 .skill-tag {
@@ -228,13 +209,13 @@ body.light-mode .nav-btn.active { color: var(--color-bg-base); }
     font-weight: 700;
     line-height: 1.4;
 }
-[data-skill-mode="shared"], [data-skill-filter="shared"] { --skill-color: var(--color-skill); }
-[data-skill-mode="copy"], [data-skill-filter="copy"] { --skill-color: #a8e3c7; }
-[data-skill-mode="agent"], [data-skill-filter="agent"] { --skill-color: #f3c48f; }
-.light-mode :is([data-skill-mode="copy"], [data-skill-filter="copy"]) { --skill-color: #20694e; }
-.light-mode :is([data-skill-mode="agent"], [data-skill-filter="agent"]) { --skill-color: #865019; }
-.skill-filters button:focus-visible, .button-wrap[data-skill-mode] button:focus-visible {
-    outline: 2px solid var(--skill-color, var(--color-skill));
+[data-skill-mode="shared"] { --skill-color: var(--color-skill); }
+[data-skill-mode="copy"] { --skill-color: #a8e3c7; }
+[data-skill-mode="agent"] { --skill-color: #f3c48f; }
+.light-mode [data-skill-mode="copy"] { --skill-color: #20694e; }
+.light-mode [data-skill-mode="agent"] { --skill-color: #865019; }
+.button-wrap[data-skill-mode] button:focus-visible {
+    outline: 2px solid var(--skill-color);
     outline-offset: 3px;
 }
 
@@ -349,6 +330,36 @@ body.light-mode .button-wrap button span::after { mix-blend-mode: normal; backgr
 }
 body.light-mode .button-wrap button::after { background: conic-gradient(from var(--angle-1) at 50% 50%, rgba(111, 78, 55, 0.2), rgba(0, 0, 0, 0) 5% 40%, rgba(111, 78, 55, 0.2) 50%, rgba(0, 0, 0, 0) 60% 95%, rgba(111, 78, 55, 0.2)), linear-gradient(180deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1)); box-shadow: inset 0 0 0 calc(var(--border-width) / 2) rgba(111, 78, 55, 0.2);}
 .button-wrap button:hover::after { --angle-1: -125deg; }
+
+/* Use the same glass buttons as the tool cards, with a stationary selected state. */
+.skill-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.skill-filters .button-wrap { flex: 0 1 auto; }
+.skill-filters .button-wrap button {
+    min-height: 44px;
+    transition: background-color .18s ease;
+}
+.skill-filters .button-wrap button span { padding: .6em 1.1em; }
+.skill-filters .button-wrap button span::after { display: none; }
+.skill-filters .button-wrap button::after { --angle-1: -75deg; transition: none; }
+.skill-filters .button-wrap button:is(:hover, :active) { transform: none; }
+.skill-filters .button-wrap button:is(:hover, :active),
+body.light-mode .skill-filters .button-wrap button:is(:hover, :active) {
+    background: var(--color-glass-hover);
+}
+.skill-filters .button-wrap button[aria-pressed="true"],
+body.light-mode .skill-filters .button-wrap button[aria-pressed="true"] {
+    background: var(--color-accent-hover);
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+.skill-filters .button-wrap button[aria-pressed="true"]::after { display: none; }
+.skill-filters .button-wrap button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+}
+@media (max-width: 480px) {
+    .skill-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .skill-filters .button-wrap button span { padding-inline: .55em; }
+}
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {

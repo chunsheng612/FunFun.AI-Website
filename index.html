@@ -25,7 +25,7 @@
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0F0F1B">
     
-    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/main.css?v=20261220-skill-filter-style">
 </head>
 <body>
     <div id="tsparticles"></div>
@@ -90,10 +90,10 @@
                 <section class="skill-guide glass-panel is-hidden" id="skill-guide" aria-labelledby="skill-guide-title">
                     <h3 id="skill-guide-title">依使用方式找技能</h3>
                     <div class="skill-filters" role="group" aria-label="使用方式">
-                        <button type="button" data-skill-filter="all" aria-pressed="true" aria-controls="tool-grid">全部</button>
-                        <button type="button" data-skill-filter="shared" aria-pressed="false" aria-controls="tool-grid">Gemini 分享</button>
-                        <button type="button" data-skill-filter="copy" aria-pressed="false" aria-controls="tool-grid">複製到 Gemini</button>
-                        <button type="button" data-skill-filter="agent" aria-pressed="false" aria-controls="tool-grid">Agent 技能與資源</button>
+                        <div class="button-wrap"><button type="button" data-skill-filter="all" aria-pressed="true" aria-controls="tool-grid"><span>全部</span></button></div>
+                        <div class="button-wrap"><button type="button" data-skill-filter="shared" aria-pressed="false" aria-controls="tool-grid"><span>Gemini 分享</span></button></div>
+                        <div class="button-wrap"><button type="button" data-skill-filter="copy" aria-pressed="false" aria-controls="tool-grid"><span>複製到 Gemini</span></button></div>
+                        <div class="button-wrap"><button type="button" data-skill-filter="agent" aria-pressed="false" aria-controls="tool-grid"><span>Agent 技能與資源</span></button></div>
                     </div>
                     <p id="skill-filter-help" class="skill-filter-help" aria-live="polite">可直接開啟 Gemini 分享的技能、複製內容到 Gemini 建立技能，或取得 Agent 的安裝方式。</p>
                 </section>
@@ -126,6 +126,6 @@
     <script src="https://cdn.jsdelivr.net/npm/tsparticles@3.4.0/tsparticles.bundle.min.js"></script>
 
     <!-- Firebase SDK & 主程式邏輯 (以 Module 方式載入) -->
-    <script type="module" src="assets/js/app.js?v=20261220-skill-catalog"></script>
+    <script type="module" src="assets/js/app.js?v=20261220-skill-filter-style"></script>
 </body>
 </html>

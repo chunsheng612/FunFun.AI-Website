@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v23-skill-catalog';
+const CACHE_VERSION = 'v24-skill-filter-style';
 const STATIC_CACHE = `funfun-static-${CACHE_VERSION}`;
 
 const CORE_ASSETS = [
