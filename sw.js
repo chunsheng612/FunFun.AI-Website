@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v25-gemini-maintenance';
+const CACHE_VERSION = 'v26-restore-gems';
 const STATIC_CACHE = `funfun-static-${CACHE_VERSION}`;
 
 const CORE_ASSETS = [

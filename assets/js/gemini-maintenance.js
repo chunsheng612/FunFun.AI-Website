@@ -1,10 +1,10 @@
-// Set to false when Gemini tool links are ready to reopen.
+// Set to false when shared Gemini chats and Canvas tools are ready to reopen.
 export const GEMINI_MAINTENANCE_ENABLED = true;
 
 function isGeminiUrl(value) {
     const url = new URL(value, document.baseURI);
     return url.protocol.match(/^https?:$/) && (
-        url.hostname === 'gemini.google.com' ||
+        (url.hostname === 'gemini.google.com' && /^\/share(?:\/|$)/.test(url.pathname)) ||
         url.hostname === 'share.gemini.google' ||
         (url.hostname === 'g.co' && /^\/gemini(?:\/|$)/.test(url.pathname))
     );
