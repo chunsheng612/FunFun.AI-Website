@@ -10,8 +10,8 @@ function isGeminiUrl(value) {
     );
 }
 
-export function showGeminiMaintenance(value) {
-    if (!GEMINI_MAINTENANCE_ENABLED || !isGeminiUrl(value)) return false;
+export function showGeminiMaintenance(value, linkName = '') {
+    if (!GEMINI_MAINTENANCE_ENABLED || !isGeminiUrl(value) || /Gemini\s*助理/i.test(linkName)) return false;
 
     let dialog = document.getElementById('gemini-maintenance-dialog');
     if (!dialog) {

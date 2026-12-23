@@ -1,4 +1,4 @@
-import { showGeminiMaintenance } from './gemini-maintenance.js?v=20261223-restore-gems';
+import { showGeminiMaintenance } from './gemini-maintenance.js?v=20261223-restore-assistants';
 import { loadSparkSkills, mergeSparkSkills, matchesSkillLink, canCopySkillToGemini, appendSparkSkillActions } from './spark-skills.js?v=20261220-skill-catalog';
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
@@ -122,9 +122,9 @@ function getSafeExternalUrl(value) {
     }
 }
 
-function openExternalLink(value) {
+function openExternalLink(value, linkName) {
     const safeUrl = getSafeExternalUrl(value);
-    if (!safeUrl || showGeminiMaintenance(safeUrl)) return;
+    if (!safeUrl || showGeminiMaintenance(safeUrl, linkName)) return;
 
     const openedWindow = window.open(safeUrl, '_blank', 'noopener,noreferrer');
     if (openedWindow) openedWindow.opener = null;
@@ -567,7 +567,7 @@ function createToolCard(name, data) {
 
         const button = document.createElement('button');
         button.type = 'button';
-        button.addEventListener('click', () => openExternalLink(url));
+        button.addEventListener('click', () => openExternalLink(url, linkName));
 
         const label = document.createElement('span');
         label.textContent = sharedSkill ? '開啟 Gemini Skill' : linkName || '開啟工具';
