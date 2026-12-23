@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v24-skill-filter-style';
+const CACHE_VERSION = 'v25-gemini-maintenance';
 const STATIC_CACHE = `funfun-static-${CACHE_VERSION}`;
 
 const CORE_ASSETS = [
@@ -6,7 +6,9 @@ const CORE_ASSETS = [
   './index.html',
   './manifest.json',
   './assets/css/main.css',
+  './assets/css/gemini-maintenance.css',
   './assets/js/app.js',
+  './assets/js/gemini-maintenance.js',
   './assets/js/spark-skills.js',
   './spark-skills/catalog.json',
   './skill-pages/catalog.json',

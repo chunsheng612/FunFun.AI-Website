@@ -1,3 +1,4 @@
+import { GEMINI_MAINTENANCE_ENABLED, showGeminiMaintenance } from './gemini-maintenance.js?v=20261223';
 import { loadSparkSkills, mergeSparkSkills, matchesSkillLink, canCopySkillToGemini, appendSparkSkillActions } from './spark-skills.js?v=20261220-skill-catalog';
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
@@ -34,8 +35,8 @@ let favorites = [];
 let availableCategories = new Set();
 let activeSkillFilter = 'all';
 const skillFilterHelp = {
-    all: '可直接開啟 Gemini 分享的技能、複製內容到 Gemini 建立技能，或取得 Agent 的安裝方式。',
-    shared: '按「開啟 Gemini Skill」，到 Gemini 查看分享的技能。',
+    all: '可查看 Gemini 分享的技能、複製內容到 Gemini 建立技能，或取得 Agent 的安裝方式。',
+    shared: GEMINI_MAINTENANCE_ENABLED ? 'Gemini 分享的技能目前修復中，請稍後再試。' : '按「開啟 Gemini Skill」，到 Gemini 查看分享的技能。',
     copy: '按「複製 Gemini 技能」，貼到 Gemini 後，請它依內容建立技能。',
     agent: '依卡片提供的方式，複製安裝指令或技能資料夾連結。技能合集可在原始來源查看各個技能。'
 };
@@ -123,7 +124,7 @@ function getSafeExternalUrl(value) {
 
 function openExternalLink(value) {
     const safeUrl = getSafeExternalUrl(value);
-    if (!safeUrl) return;
+    if (!safeUrl || showGeminiMaintenance(safeUrl)) return;
 
     const openedWindow = window.open(safeUrl, '_blank', 'noopener,noreferrer');
     if (openedWindow) openedWindow.opener = null;
