@@ -1,4 +1,4 @@
-import { showGeminiMaintenance } from './gemini-maintenance.js?v=20261223-restore-assistants';
+import { showGeminiMaintenance } from './gemini-maintenance.js?v=20261223-reopen-gemini';
 import { loadSparkSkills, mergeSparkSkills, matchesSkillLink, canCopySkillToGemini, appendSparkSkillActions } from './spark-skills.js?v=20261220-skill-catalog';
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";

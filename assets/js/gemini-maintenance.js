@@ -1,5 +1,5 @@
 // Set to false when shared Gemini chats and Canvas tools are ready to reopen.
-export const GEMINI_MAINTENANCE_ENABLED = true;
+export const GEMINI_MAINTENANCE_ENABLED = false;
 
 function isGeminiUrl(value) {
     const url = new URL(value, document.baseURI);

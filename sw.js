@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v27-restore-assistants';
+const CACHE_VERSION = 'v28-reopen-gemini';
 const STATIC_CACHE = `funfun-static-${CACHE_VERSION}`;
 
 const CORE_ASSETS = [
