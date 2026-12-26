@@ -23,16 +23,50 @@
     line-height: 1.7;
 }
 .gemini-maintenance-dialog button {
-    min-height: 44px;
+    --border-width: var(--lg-btn-border-width, 2px);
+    position: relative;
+    min-height: var(--lg-btn-height, 44px);
     width: 100%;
-    padding: 8px 20px;
-    border: 1px solid var(--color-glass-border, #d4c1b6);
-    border-radius: 999px;
-    background: var(--color-accent-hover, #e9ddd4);
+    padding: 0 22px;
+    border: none;
+    border-radius: 999vw;
+    background: var(--lg-btn-bg, linear-gradient(-75deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05)));
+    box-shadow: var(--lg-btn-shadow, inset 0 2px 2px rgba(0, 0, 0, 0.05), inset 0 -2px 2px rgba(255, 255, 255, 0.5), 0 4px 2px -2px rgba(0, 0, 0, 0.2));
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     color: inherit;
     font: inherit;
     font-weight: 600;
     cursor: pointer;
+    transition: transform var(--anim--hover-time, 400ms) var(--anim--hover-ease, cubic-bezier(0.25, 1, 0.5, 1)), background 0.25s ease;
+}
+.gemini-maintenance-dialog button::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: 999vw;
+    width: calc(100% + var(--border-width));
+    height: calc(100% + var(--border-width));
+    top: calc(0% - var(--border-width) / 2);
+    left: calc(0% - var(--border-width) / 2);
+    padding: var(--border-width);
+    box-sizing: border-box;
+    pointer-events: none;
+    background: var(--lg-btn-rim, linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)));
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    box-shadow: var(--lg-btn-rim-inset, inset 0 0 0 1px rgba(255, 255, 255, 0.5));
+}
+.gemini-maintenance-dialog button:hover {
+    background: var(--lg-btn-bg-hover, rgba(255, 255, 255, 0.2));
+    transform: scale(0.97);
+}
+.gemini-maintenance-dialog button:active {
+    background: var(--lg-btn-bg-active, rgba(167, 167, 209, 0.25));
+    transform: scale(0.94);
 }
 .gemini-maintenance-dialog button:focus-visible {
     outline: 2px solid var(--color-accent, #6f4e37);

@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v28-reopen-gemini';
+const CACHE_VERSION = 'v29-liquid-btn-unified';
 const STATIC_CACHE = `funfun-static-${CACHE_VERSION}`;
 
 const CORE_ASSETS = [
